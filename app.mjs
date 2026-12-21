@@ -72,7 +72,7 @@ function groupHeader({title,me,count,admin,policy,proposals,hasMember,canManage,
  const subtitle=me?me+(admin?' · Admin':'')+' · '+count+' '+(count===1?'member':'members'):'Viewing invite';
  const share=encodeURIComponent('Join our group on Split: '+cleanInviteUrl(room));
  header.innerHTML='<div class="topbar live-topbar"><a class="brand live-logo" href="./" aria-label="Split home"><span class="icon" aria-hidden="true">÷</span></a><div class="live-room-title"><h1 title="'+e(title)+'">'+e(title)+'</h1><p title="'+e(subtitle)+'">'+e(subtitle)+'</p></div>'+
- (ticketOnly?'':'<div class="live-header-actions">'+(hasMember?'<button type="button" class="live-settle" data-jump="settlement">Settle up</button>':'')+'<details class="dashboard-menu live-menu"><summary class="button-link">Options</summary><div class="dashboard-pop live-menu-pop">'+(canManage?'<button type="button" data-roster="open">Manage members</button>':'')+
+ (ticketOnly?'':'<div class="live-header-actions">'+(hasMember?'<button type="button" class="live-settle" data-jump="settlement">Settle up</button>':'')+'<details class="dashboard-menu live-menu"><summary class="button-link"><span>Options</span><span class="choice-chevron" aria-hidden="true"></span></summary><div class="dashboard-pop live-menu-pop">'+(canManage?'<button type="button" data-roster="open">Manage members</button>':'')+
  '<button type="button" data-room="">Create a new group</button><button type="button" data-shell="refresh">Refresh group</button>'+
  (hasMember?'<button type="button" data-jump="expenses">Go to expenses</button>':'')+
  (hasMember&&policy&&proposals?'<button type="button" data-jump="reviews">Review expenses ('+proposals+')</button>':'')+(changesAvailable?'<button type="button" data-jump="recent-changes">Recent edits and removals</button>':'')+(hasHistory?'<button type="button" data-jump="activity-history">Activity history</button>':'')+
@@ -269,6 +269,14 @@ document.addEventListener('click',event=>{
  if(event.target.closest('button[data-shell=refresh]')){void refreshNow();return;}
  const menu=header.querySelector('.dashboard-menu[open]');
  if(menu&&!menu.contains(event.target))menu.open=false;
+});
+header.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ const menu=event.target.closest('.live-menu[open]');
+ if(!menu)return;
+ event.preventDefault();
+ menu.open=false;
+ menu.querySelector('summary')?.focus();
 });
 function onAddress(){
  const next=fromURL(),incoming=getTicket();if(next===room&&incoming?.token===ticket?.token&&incoming?.kind===ticket?.kind)return;

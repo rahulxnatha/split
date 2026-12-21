@@ -106,3 +106,28 @@ button,.button-link,.live-menu>summary,.live-settle{border-radius:8px;box-shadow
  @media(prefers-color-scheme:light) and (prefers-reduced-motion:no-preference){.hero .split-headline .headline-ink{--headline-shine:#14191a}}
 }
 @media(forced-colors:active){.brand .icon{background:ButtonFace;color:ButtonText;border:1px solid ButtonText}.headline-motion{display:none}.hero .split-headline .headline-ink{animation:none;background:none;color:CanvasText}}
+
+/* Give the Options disclosure the same visual language as the choice picker. */
+.live-menu>summary.button-link{
+ display:flex;align-items:center;justify-content:space-between;gap:.55rem;
+ min-height:44px;padding:.44rem .65rem .44rem .72rem;
+ background:var(--input);border-color:var(--input-line);font-weight:600;
+}
+.live-menu>summary::after{content:none}
+.live-menu>summary .choice-chevron{flex:0 0 .47rem;margin-inline:.06rem .14rem}
+.live-menu[open]>summary,.live-menu>summary:focus-visible{border-color:var(--focus-outline);box-shadow:0 0 0 3px var(--focus-ring)}
+.live-menu[open]>summary .choice-chevron{transform:translateY(2px) rotate(225deg)}
+.live-menu-pop{border-radius:12px;padding:.31rem;gap:.12rem;box-shadow:0 15px 42px #07181146;overscroll-behavior:contain}
+.live-menu-pop>button,.live-menu-pop>a.button-link{
+ display:flex;align-items:center;justify-content:flex-start;min-height:43px;width:100%;
+ background:transparent;border:1px solid transparent;border-radius:8px;
+ padding:.37rem .58rem;text-align:left;font-weight:500;line-height:1.24;
+}
+.live-menu-pop>button:hover:not(:disabled),.live-menu-pop>a.button-link:hover,
+.live-menu-pop>button:focus-visible,.live-menu-pop>a.button-link:focus-visible{
+ background:var(--control-hover);border-color:var(--input-line);outline:none;
+}
+.live-menu-pop>small{padding:.35rem .6rem;color:var(--muted)}
+.live-menu-pop>small:has(+.room-list){margin:.22rem .16rem 0;padding:.6rem .44rem .3rem;border-block-start:1px solid var(--line);font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+@media(prefers-color-scheme:light){.live-menu-pop{box-shadow:0 15px 42px #163b2b24}}
+@media(prefers-reduced-motion:reduce){.live-menu>summary .choice-chevron{transition:none}}
