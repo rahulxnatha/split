@@ -1,6 +1,6 @@
 import {reviews,adjustmentForm,history} from './reviews.mjs?v=interface-4';
 import {enhanceChoices,closeChoices} from './choices.mjs?v=1';
-import {rememberedGroups,rememberGroup,roomHeader,mountWorkspace,addHomeGroups,updateGroupLists} from './workspace.mjs?v=1';
+import {rememberedGroups,rememberGroup,roomHeader,mountWorkspace,addHomeGroups,updateGroupLists} from './workspace.mjs?v=2';
 import {id,toPaise,equal,calculate,create,apply} from './core.mjs';
 import {API} from './config.mjs';
 const root=document.querySelector('#app'),header=document.querySelector('body>header'),loadingMarkup=root.innerHTML,homeHeader=header.innerHTML;
@@ -49,14 +49,15 @@ function layout(){
  closeChoices(root);render();restore(fields);
  root.removeAttribute('aria-busy');
  if(room){
+  if(pane==='reviews'&&!t.proposals?.length)pane='expenses';
   const me=t.people.find(p=>p.id===identity?.me), balance=me?calculate(t).people.find(p=>p.id===me.id):null;
-  const balanceText=balance?(balance.net<0?'You owe':balance.net>0?'You’re owed':'You’re square'):'';
-  roomHeader(header,{room,title:t.title,me:me?.name,count:t.people.length,balanceLabel:balance?balanceText+' '+cash(Math.abs(balance.net)):''});
+  const balanceText=balance?(balance.net<0?'You owe':balance.net>0?'You’re owed':'Your balance'):'';
+  roomHeader(header,{room,title:t.title,me:me?.name,count:t.people.length});
   if(balance){
     const label=balanceText+' '+cash(Math.abs(balance.net));
-    header.querySelector('.room-more')?.insertAdjacentHTML('beforebegin','<button type="button" class="room-balance-chip" data-pane="settlement" aria-label="'+e(label)+'">'+e(label)+'</button>');
+    header.querySelector('.room-more')?.insertAdjacentHTML('beforebegin','<button type="button" class="room-balance-chip" data-pane="settlement" aria-label="'+e(label+'. Open settlements')+'"><span class="room-balance-label">'+e(balanceText)+'</span><strong class="room-balance-amount">'+e(cash(Math.abs(balance.net)))+'</strong></button>');
   }
-  ui=mountWorkspace({root,room,active:pane,count:t.proposals?.length??0,member:me,balance:balance?cash(Math.abs(balance.net)):null,balanceText,viewForm:composer,local,organizer:me?.id===t.host});
+  ui=mountWorkspace({root,room,active:pane,count:t.proposals?.length??0,member:me,balance:balance?cash(Math.abs(balance.net)):null,balanceText,balanceDetail:balance?'You paid '+cash(balance.paid)+' · Your share '+cash(balance.share):'',viewForm:composer,local,organizer:me?.id===t.host});
   ui.flow.scrollTop=pane==='expenses'&&bottom?ui.flow.scrollHeight:top;
  }else{header.classList.remove('room-header');header.innerHTML=homeHeader;addHomeGroups(root);ui=null;}
  enhanceChoices(root);
@@ -186,7 +187,7 @@ document.addEventListener('click',event=>{
  const g=event.target.closest('button[data-room]');
  if(g){void navigate(g.dataset.room||null,{newGroup:!g.dataset.room});return;}
  const pb=event.target.closest('button[data-pane]');
- if(pb){switchPane(pb.dataset.pane);return;}
+ if(pb){switchPane(pb.dataset.pane);if(pb.hidden)ui?.flow.focus({preventScroll:true});return;}
  const action=event.target.closest('button[data-shell]')?.dataset.shell;
  if(action==='refresh'){void refreshNow();return;}
  const menu=root.querySelector('#room-menu');

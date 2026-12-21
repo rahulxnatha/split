@@ -33,11 +33,11 @@ export function addHomeGroups(root){
  el.innerHTML='<h2>Your groups</h2><p class="muted">On this browser</p><div class="room-list" data-group-list></div>';
  root.querySelector('footer')?.before(el);updateGroupLists(root,null);
 }
-export function mountWorkspace({root,room,active,count,member,balance,balanceText,viewForm,local,organizer}){
+export function mountWorkspace({root,room,active,count,member,balance,balanceText,balanceDetail,viewForm,local,organizer}){
  const expenses=root.querySelector('#expenses'), settle=root.querySelector('#settlement'), reviews=root.querySelector('#reviews'), join=root.querySelector('#join'), edit=root.querySelector('#adjustment'), bill=root.querySelector('#bill'), message=root.querySelector('#message');
  const dialogActions=local?(organizer?'<button type="button" data-action="add-local">Add person to demo</button>':''):'<button type="button" data-action="copy">Copy invite link</button><a class="button-link" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent('Join our group on Split: '+location.href)+'">Share on WhatsApp</a><small>Anyone with the link can view and join this group.</small>';
  const shell=document.createElement('div');shell.className='room-shell';
- shell.innerHTML='<aside class="room-rail" aria-label="Saved groups"><div class="bar"><h2>Groups</h2>'+newGroup+'</div><div class="room-list" data-group-list></div><small class="local-note">Groups joined on this browser</small></aside><section class="room-conversation" aria-label="Group workspace"><div class="room-flow" data-flow tabindex="0"></div><div class="room-composer" data-composer><div class="room-status" data-status></div><div class="room-form-slot" data-room-form></div><div class="room-submit-slot" data-room-submit></div><div class="room-dock"><nav class="room-views" aria-label="Group sections"><button type="button" data-pane="expenses">Expenses</button><button type="button" data-pane="reviews">Review'+(count?'<span class="room-count">'+count+'</span>':'')+'</button><button type="button" data-pane="settlement">Settle up</button></nav>'+(bill?'<button type="button" class="primary room-add" data-shell="compose" aria-expanded="false" aria-controls="bill"><span aria-hidden="true">+</span> Expense</button>':'')+'</div></div></section>';
+ shell.innerHTML='<aside class="room-rail" aria-label="Saved groups"><div class="bar"><h2>Groups</h2>'+newGroup+'</div><div class="room-list" data-group-list></div><small class="local-note">Groups joined on this browser</small></aside><section class="room-conversation" aria-label="Group workspace"><div class="room-flow" data-flow tabindex="0"></div><div class="room-composer" data-composer><div class="room-status" data-status></div><div class="room-form-slot" data-room-form></div><div class="room-submit-slot" data-room-submit></div><div class="room-dock"><nav class="room-views" aria-label="Group actions"><button class="room-return" type="button" data-pane="expenses" hidden><span aria-hidden="true">‹</span> Back to expenses</button><button class="room-settle" type="button" data-pane="settlement">Settle up</button>'+(count?'<button class="room-review" type="button" data-pane="reviews">'+(member?'Review':'Pending')+' <span class="room-count">'+count+'</span></button>':'')+'</nav>'+(bill?'<button type="button" class="primary room-add" data-shell="compose" aria-expanded="false" aria-controls="bill"><span aria-hidden="true">+</span> Add expense</button>':'')+'</div></div></section>';
  const dlg=document.createElement('dialog');dlg.id='room-menu';dlg.setAttribute('aria-labelledby','room-menu-label');dlg.innerHTML='<div class="bar"><h2 id="room-menu-label">Groups</h2><button type="button" data-shell="close" aria-label="Close group menu">Close</button></div><div class="room-list" data-group-list></div><div class="room-menu-actions">'+newGroup+dialogActions+'<button type="button" id="install-split">Install as app</button></div>';
  const nodes=[expenses,reviews,settle];const flow=shell.querySelector('[data-flow]'), form=shell.querySelector('[data-room-form]');
  if(bill){const rule=bill.nextElementSibling;if(rule?.tagName==='HR')rule.remove();form.append(bill);}
@@ -49,21 +49,21 @@ export function mountWorkspace({root,room,active,count,member,balance,balanceTex
  if(!reviews){nodes[1]=document.createElement('section');nodes[1].id='reviews';nodes[1].className='panel';nodes[1].innerHTML='<h2>Review expenses</h2><p class="lead">Nothing waiting for review.</p>';}
  nodes.forEach(el=>{if(el){el.dataset.paneContent=el.id;flow.append(el);}});
  if(balance&&nodes[2]){
- const mini=document.createElement('div');mini.className='room-settle-balance';mini.innerHTML='<strong>'+safe(balanceText)+'</strong><strong>'+safe(balance)+'</strong>';nodes[2].prepend(mini);
+ const mini=document.createElement('div');mini.className='room-settle-balance';mini.innerHTML='<div><strong>'+safe(balanceText)+'</strong><small class="room-balance-detail">'+safe(balanceDetail)+'</small></div><strong>'+safe(balance)+'</strong>';nodes[2].prepend(mini);
  }
  if(message)shell.querySelector('[data-status]').append(message);
  if(local){const note=document.createElement('small');note.className='room-demo';note.textContent='Device-only demo';shell.querySelector('[data-status]').prepend(note);}
  root.replaceChildren(shell,dlg);
  updateGroupLists(root,room);
  const sync=(pane,composer)=>{
- root.querySelectorAll('[data-pane]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pane===pane)));
+ root.querySelectorAll('.room-dock [data-pane]').forEach(b=>{b.hidden=b.dataset.pane==='expenses'?pane==='expenses':pane!=='expenses';});
  nodes.forEach(n=>{if(n)n.hidden=n.dataset.paneContent!==pane;});
  if(bill)bill.hidden=!composer||pane!=='expenses';
  if(edit)edit.hidden=pane!=='expenses';
  if(billActions)billActions.hidden=!composer||pane!=='expenses';
  if(adjustActions)adjustActions.hidden=pane!=='expenses';
  const add=root.querySelector('[data-shell=compose]');
- if(add){add.setAttribute('aria-expanded',String(Boolean(composer&&pane==='expenses')));add.innerHTML=composer&&pane==='expenses'?'Close form':'<span aria-hidden="true">+</span> Expense';}
+ if(add){add.hidden=pane!=='expenses'||Boolean(edit);add.setAttribute('aria-expanded',String(Boolean(composer&&pane==='expenses')));add.innerHTML=composer&&pane==='expenses'?'Close form':'<span aria-hidden="true">+</span> Add expense';}
  };
  sync(active,viewForm);
  return {flow,sync};

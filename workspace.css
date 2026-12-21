@@ -51,3 +51,23 @@
 @container empty-feed (max-height:54px){
   .room-flow > #expenses > .room-empty .lead{display:none}
 }
+
+/* The expense feed is the default view, not a tab. */
+.room-dock .room-views{gap:.3rem}
+.room-dock .room-views button{box-shadow:none;font-size:.8rem;padding:.3rem .64rem}
+.room-dock .room-views .room-settle{border-color:var(--line);background:var(--raised)}
+.room-dock .room-views .room-review{background:var(--field-fill);border-color:var(--line);color:var(--accent)}
+.room-dock .room-views .room-return{color:var(--accent);border-color:transparent;padding-left:.48rem}
+.room-return span{font-size:1.2em;line-height:1}
+@media(max-width:370px){.room-dock .room-views{gap:.21rem}.room-dock .room-views button{font-size:.73rem;padding-inline:.45rem}}
+
+/* Keep the balance visible in the existing pill on phones and desktop. */
+.room-mode .room-balance-chip{display:grid;flex:0 1 auto;gap:.16rem;text-align:left;line-height:1.08;min-height:44px;min-width:3.7rem;max-width:11rem;padding:.34rem .67rem;border:1px solid var(--line);white-space:normal}
+.room-balance-label{color:var(--muted);font-size:.68rem;font-weight:400;white-space:nowrap}
+.room-balance-amount{font-size:.87rem;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-balance-detail{display:block;margin-top:.18rem}
+@media(max-width:520px){.room-mode .room-balance-chip{min-width:3.4rem;max-width:7rem;padding:.32rem .5rem}.room-balance-amount{font-size:.79rem}.room-balance-label{font-size:.62rem}}
+@media(max-width:370px){.room-mode .room-balance-chip{max-width:5.5rem;padding-inline:.41rem}.room-balance-amount{font-size:.73rem}}
+
+/* On phones the group button opens the same menu; show it only once. */
+@media(max-width:520px){.room-mode .room-more{display:none}}
