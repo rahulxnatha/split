@@ -45,7 +45,8 @@ export function mountWorkspace({root,room,active,count,member,balance,balanceTex
  if(edit)form.append(edit);
  const submit=shell.querySelector('[data-room-submit]');
  const pinActions=formElement=>{const actions=formElement?.querySelector(':scope>.actions');if(!actions)return null;actions.querySelectorAll('button').forEach(b=>b.setAttribute('form',formElement.id));submit.append(actions);return actions;};
- const billActions=pinActions(bill),adjustActions=pinActions(edit);
+ const billActions=pinActions(bill),adjustActions=pinActions(edit),joinActions=pinActions(join);
+ if(joinActions)joinActions.classList.add('room-join-actions');
  if(!reviews){nodes[1]=document.createElement('section');nodes[1].id='reviews';nodes[1].className='panel';nodes[1].innerHTML='<h2>Review expenses</h2><p class="lead">Nothing waiting for review.</p>';}
  nodes.forEach(el=>{if(el){el.dataset.paneContent=el.id;flow.append(el);}});
  if(balance&&nodes[2]){

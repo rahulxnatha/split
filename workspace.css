@@ -71,3 +71,9 @@
 
 /* On phones the group button opens the same menu; show it only once. */
 @media(max-width:520px){.room-mode .room-more{display:none}}
+
+.room-form-slot #join{padding:.78rem .85rem .66rem}
+.room-form-slot #join h2,.room-form-slot #bill h2{font-size:1.08rem;letter-spacing:-.015em}
+.room-form-slot #join #join-copy{margin:.24rem 0 .55rem}
+.room-join-actions .room-new{border-color:var(--line);font-size:.79rem}
+@media(max-width:380px){.room-join-actions{gap:.3rem}.room-join-actions button{padding-inline:.52rem}}
