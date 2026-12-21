@@ -20,7 +20,7 @@ async function request(op,data){
 }
 function flash(msg){const el=document.querySelector('#message');if(el)el.textContent=msg;}
 const demo=()=>local?'<p class="alert">Device-only mode. This version is not connected to shared storage; another phone cannot join this trip.</p>':'';
-const footer='<footer>Split calculates reimbursements. No money is transferred by this website.</footer>';
+const footer='<footer><span>Split calculates reimbursements. No money is transferred by this website.</span><button type="button" id="install-split">Install as app</button></footer>';
 function layout(){
  if(!room){root.innerHTML=demo()+'<section class="hero"><div><p class="eyebrow">For flatmates, friends &amp; trips</p><h1>Split the bills.<br><em>Skip the maths.</em></h1><p class="lead">Log shared expenses, split them evenly or by custom amounts, and see who owes what and why.</p></div><form class="panel stack" id="create"><h2>Create a group</h2><div><label class="label" for="tripname">Group name</label><input id="tripname" name="name" placeholder="Flatmates or Goa weekend" maxlength="80" required></div><div><label class="label" for="owner">Your display name</label><input id="owner" name="owner" placeholder="Rahul" maxlength="40" required></div><div><button class="primary">Create group</button></div><p id="message" class="error" role="status"></p></form><aside class="sample" aria-label="Example settlement"><p class="eyebrow">Example settlement</p><div class="bar"><strong>Vik pays Asha</strong><span class="money">₹500</span></div><small>Asha covered dinner. ₹500 was Vik’s agreed share.</small></aside></section>'+footer;return;}
  if(!t){root.innerHTML='<p id="message" class="load-state" role="status">Opening group…</p><a href="./">Back to Split</a>';return;}
