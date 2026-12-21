@@ -14,9 +14,11 @@ window.addEventListener('appinstalled', () => {
 function showInstallHelp() {
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const iosChrome = ios && /CriOS/i.test(ua);
   const android = /Android/i.test(ua);
   const safari = /Macintosh.*Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua);
   const steps = installed ? 'You’re already using Split as an app.' :
+    iosChrome ? 'In Chrome, tap Share next to the address bar, choose Add to Home Screen, then tap Add.' :
     ios ? 'In Safari, open Share, then tap Add to Home Screen. Turn on Open as Web App if shown, then tap Add.' :
     android ? 'Open the browser menu, then tap Install app or Add to Home screen.' :
     safari ? 'In Safari, choose File → Add to Dock.' :
