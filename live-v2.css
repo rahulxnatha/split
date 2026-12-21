@@ -63,7 +63,7 @@ button,.button-link,.live-menu>summary,.live-settle{border-radius:8px;box-shadow
 
 /* Landing headline only: diagonal green ink over two softly irregular marker strokes. */
 .split-headline .headline-stroke{position:relative;display:inline-block;isolation:isolate;max-width:100%;--marker:#fbe45c3d;--ink-start:#62d599;--ink-mid:#8ee4a0;--ink-end:#c0f4b0}
-.split-headline .headline-stroke:last-child{--ink-start:#45BF85;--ink-mid:#75dd98;--ink-end:#abefab}
+.split-headline .headline-stroke:last-child{--ink-start:#50cb91;--ink-mid:#75dd98;--ink-end:#abefab}
 .split-headline .headline-stroke::before{content:"";position:absolute;z-index:0;pointer-events:none;left:-.038em;right:-.065em;bottom:.11em;height:.32em;background:var(--marker);clip-path:polygon(0 20%,5% 12%,18% 15%,35% 5%,51% 9%,72% 1%,89% 7%,98% 0,100% 76%,98% 94%,84% 92%,62% 100%,46% 89%,21% 100%,4% 91%);transform:rotate(-.7deg);transform-origin:left center}
 .split-headline .headline-stroke:last-child::before{bottom:.09em;left:-.055em;right:-.05em;transform:rotate(.5deg);clip-path:polygon(0 14%,6% 7%,25% 12%,41% 4%,57% 9%,78% 1%,95% 8%,100% 14%,99% 90%,92% 95%,66% 89%,53% 100%,30% 92%,11% 100%,0 85%)}
 .hero .split-headline .headline-ink{position:relative;z-index:1;color:var(--ink-start)}
@@ -83,3 +83,26 @@ button,.button-link,.live-menu>summary,.live-settle{border-radius:8px;box-shadow
  .hero .split-headline .headline-ink{background:none;color:CanvasText}
  .split-headline .headline-stroke::before{display:none}
 }
+
+/* Keep the division mark simple; give it the headline’s own color instead of the control accent. */
+.brand .icon{
+  background:#77dfa7;
+  background-image:radial-gradient(ellipse at bottom left,#eaf888 1%,#eaf88800 58%),linear-gradient(to top right,#a2e6a6 0%,#69dca3 50%,#3cc397 100%);
+  color:#0c3526;
+  font-weight:800;
+}
+.headline-bar{position:relative;display:flex;align-items:center;justify-content:space-between;min-width:0}
+.headline-bar .eyebrow{padding-inline-end:2.75rem}
+.headline-motion{display:none;position:absolute;right:0;top:50%;transform:translateY(-54%);width:40px;min-height:40px;padding:0;place-items:center;background:transparent;color:var(--muted);border-color:transparent;box-shadow:none;line-height:1;font-size:.95rem}
+.headline-motion:hover:not(:disabled),.headline-motion:focus-visible{background:var(--field-fill);color:var(--ink);border-color:var(--line)}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+ @media(prefers-reduced-motion:no-preference){
+  .headline-motion{display:inline-grid}
+  .hero .split-headline .headline-ink{--headline-shine:#f5fbf8;background-image:linear-gradient(to top right,var(--ink-start) 0%,var(--ink-mid) 19%,var(--ink-end) 34%,var(--headline-shine) 50%,var(--ink-end) 65%,var(--ink-mid) 82%,var(--ink-start) 100%);background-size:230% 180%;animation:headline-color-flow 9s ease-in-out infinite}
+  .hero .split-headline .headline-stroke:last-child .headline-ink{animation-delay:-1.55s}
+  .hero .split-headline.headline-paused .headline-ink{animation-play-state:paused}
+  @keyframes headline-color-flow{0%,100%{background-position:0% 100%}50%{background-position:100% 0%}}
+ }
+ @media(prefers-color-scheme:light) and (prefers-reduced-motion:no-preference){.hero .split-headline .headline-ink{--headline-shine:#14191a}}
+}
+@media(forced-colors:active){.brand .icon{background:ButtonFace;color:ButtonText;border:1px solid ButtonText}.headline-motion{display:none}.hero .split-headline .headline-ink{animation:none;background:none;color:CanvasText}}

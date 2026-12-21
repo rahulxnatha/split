@@ -16,6 +16,9 @@ let routeVersion=0,readController=null,roomPoll=null,renderedRoom=null;
 const tripCache=new Map(),hydrated=new Set();
 let refreshing=false,rosterOpen=false,ticket=getTicket(),ticketError='',rosterStatus='';
 let rosterLinks={},disputeId=null,disputeError='',historyLimit=30;
+let headlinePaused=false;
+try{headlinePaused=sessionStorage.getItem('split.headline.paused')==='yes';}catch{}
+function syncHeadline(){const button=root.querySelector('[data-headline-motion]'),h=root.querySelector('.split-headline');if(!button||!h)return;h.classList.toggle('headline-paused',headlinePaused);const label=headlinePaused?'Play headline animation':'Pause headline animation';button.textContent=headlinePaused?'▶':'Ⅱ';button.setAttribute('aria-label',label);button.title=label;}
 function checkLocalSave(){
  const k='split.beta.storage-check';try{localStorage.setItem(k,'1');localStorage.removeItem(k);}catch{throw Error('This browser cannot save your Split identity. Open the link in a regular browser tab.');}
 }
@@ -56,7 +59,7 @@ function layout(){
  if(room){
    updateGroupLists(room?header:root,room);
    const menu=header.querySelector('.dashboard-menu');if(menu&&menuOpen)menu.open=true;
- }else{header.innerHTML=homeHeader;header.classList.remove('group-sticky');addHomeGroups(root);}
+ }else{header.innerHTML=homeHeader;header.classList.remove('group-sticky');addHomeGroups(root);syncHeadline();}
  enhanceChoices(root);
  syncRosterDialog();
  const dispute=root.querySelector('#applied-dispute-dialog');
@@ -79,7 +82,7 @@ function groupHeader({title,me,count,admin,policy,proposals,hasMember,canManage,
 }
 
 function render(){
- if(!room){root.innerHTML=demo()+'<section class="hero"><div><p class="eyebrow">For flatmates, friends &amp; trips</p><h1 class="split-headline"><span class="headline-stroke"><span class="headline-ink">Split the bills.</span></span><br><span class="headline-stroke"><em class="headline-ink">Skip the maths.</em></span></h1><p class="lead">Log shared expenses, split them evenly or by custom amounts, and see who owes what and why.</p></div><form class="panel stack" id="create"><h2>Create a group</h2><div><label class="label" for="tripname">Group name</label><input id="tripname" name="name" placeholder="Flatmates or Goa weekend" maxlength="80" required></div><div><label class="label" for="owner">Your display name</label><input id="owner" name="owner" placeholder="Rahul" maxlength="40" required></div><div><button class="primary">Create group</button></div><p id="message" class="error" role="status"></p></form><aside class="sample" aria-label="Example settlement"><p class="eyebrow">Example settlement</p><div class="bar"><strong>Vik pays Asha</strong><span class="money">₹500</span></div><small>Asha covered dinner. ₹500 was Vik’s agreed share.</small></aside></section>'+footer;return;}
+ if(!room){root.innerHTML=demo()+'<section class="hero"><div><div class="headline-bar"><p class="eyebrow">For flatmates, friends &amp; trips</p><button type="button" class="headline-motion" data-headline-motion aria-label="Pause headline animation" title="Pause headline animation">Ⅱ</button></div><h1 class="split-headline"><span class="headline-stroke"><span class="headline-ink">Split the bills.</span></span><br><span class="headline-stroke"><em class="headline-ink">Skip the maths.</em></span></h1><p class="lead">Log shared expenses, split them evenly or by custom amounts, and see who owes what and why.</p></div><form class="panel stack" id="create"><h2>Create a group</h2><div><label class="label" for="tripname">Group name</label><input id="tripname" name="name" placeholder="Flatmates or Goa weekend" maxlength="80" required></div><div><label class="label" for="owner">Your display name</label><input id="owner" name="owner" placeholder="Rahul" maxlength="40" required></div><div><button class="primary">Create group</button></div><p id="message" class="error" role="status"></p></form><aside class="sample" aria-label="Example settlement"><p class="eyebrow">Example settlement</p><div class="bar"><strong>Vik pays Asha</strong><span class="money">₹500</span></div><small>Asha covered dinner. ₹500 was Vik’s agreed share.</small></aside></section>'+footer;return;}
  if(ticket){groupHeader({title:t.title,ticketOnly:true});root.innerHTML=demo()+ticketMarkup({ticket,t:local?{...t,rosterVersion:0}:t,identity,linkError:ticketError})+groupFooter;return;}
  const n=names(), me=identity?.me, organizer=me===t.host;
  const {people,transfers}=calculate(t);
@@ -259,6 +262,7 @@ async function rosterClick(action,button){
 }
 
 document.addEventListener('click',event=>{
+ if(event.target.closest('[data-headline-motion]')){headlinePaused=!headlinePaused;try{sessionStorage.setItem('split.headline.paused',headlinePaused?'yes':'no');}catch{}syncHeadline();return;}
  const rb=event.target.closest('button[data-roster]');if(rb){void rosterClick(rb.dataset.roster,rb);return;}
  const g=event.target.closest('button[data-room]');
  if(g){void navigate(g.dataset.room||null,{newGroup:!g.dataset.room});return;}
