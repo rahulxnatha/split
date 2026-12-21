@@ -21,3 +21,33 @@
 .room-submit-slot:not(:has(.actions:not([hidden]))){display:none}.room-submit-slot{border-top:1px solid var(--line);background:var(--surface)}.room-submit-slot .actions{max-width:620px;margin:0 auto;padding:.36rem .8rem;justify-content:flex-end}.room-submit-slot button{min-height:44px}.room-mobile-meta{display:none}
 @media(max-width:520px){.room-wide-meta{display:none}.room-mobile-meta{display:inline}.room-submit-slot .actions>.primary{flex:1}.room-form-slot{max-height:47dvh}}
 @media(max-height:490px){.room-form-slot{max-height:34dvh}}
+
+/* The empty feed adapts to the space left above the composer. */
+.room-flow:has(> #expenses:not([hidden]) > .room-empty){
+  container:empty-feed / size;
+  overflow:hidden;
+}
+.room-flow > #expenses:has(> .room-empty){
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  justify-items:center;
+  height:100%;
+  min-height:0;
+  gap:.4rem;
+}
+.room-flow > #expenses > .room-empty{
+  align-self:center;
+  margin:0;
+  padding:.24rem .6rem;
+}
+@container empty-feed (max-height:180px){
+  .room-empty-icon{display:none}
+  .room-flow > #expenses > .room-empty .lead{margin:.23rem 0 0}
+}
+@container empty-feed (max-height:94px){
+  .room-flow > #expenses > h2{display:none}
+  .room-flow > #expenses:has(> .room-empty){grid-template-rows:minmax(0,1fr)}
+}
+@container empty-feed (max-height:54px){
+  .room-flow > #expenses > .room-empty .lead{display:none}
+}
