@@ -2,11 +2,11 @@
 
 [**Open Split**](https://rahulxnatha.github.io/split/)
 
-Split is a shared expense tracker for group trips. Record who paid, split each bill among the people it covered, and see who should pay whom at the end. Amounts are in Indian rupees (INR). No app install or account is required.
+Split is a shared expense tracker for roommates, trips, and everyday group spending. Record who paid, split each bill among the people it covered, and see who should pay whom at the end. Amounts are in Indian rupees (INR). No app install or account is required.
 
 ## How to use it
 
-1. **Create a trip.** Enter a name for the trip and your display name.
+1. **Create a group.** Enter a name for the group and your display name.
 2. **Invite your group.** Copy the trip link or share it via WhatsApp. Each person opens the link and joins with their own display name.
 3. **Add expenses.** Enter what the payment was for, the amount, who paid, and who it covered. Choose an equal split or enter each person's exact share. A place or merchant name is optional.
 4. **Review expenses.** People affected by an expense can confirm or dispute it. Pending and disputed expenses stay out of settlement. A proposed edit does not replace the previous confirmed version until the affected people confirm it. After a payment is recorded, use a separate adjustment rather than editing the settled expense.
