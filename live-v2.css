@@ -23,3 +23,40 @@ button.primary{background:var(--filled-accent);border-color:var(--accent-edge);c
  @keyframes live-menu-in{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:none}}
  @keyframes live-panel-in{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
+
+/* Quiet, flat dashboard surfaces. Shape and motion indicate function, not decoration. */
+:root{
+  --page:#0f1013;
+  --ink:#eff1f5;
+  --muted:#aab0bb;
+  --surface:#17191e;
+  --raised:#20232a;
+  --line:#373b44;
+  --input:#111318;
+  --input-line:#676d7a;
+  --field-fill:#20232a;
+  --control-hover:#2b3039;
+  --live-gray:#22262e;
+  --filled-accent:#30343d;
+  --accent-edge:#838997;
+  --header-bg:#13151a;
+  --skeleton-base:#22252c;
+  --skeleton-glint:#383e49;
+  background:var(--page);
+}
+@media(prefers-color-scheme:light){
+ :root{--page:#f3f4f6;--ink:#1e2026;--muted:#535965;--surface:#fff;--raised:#f4f5f7;--line:#d7dae0;--input:#f7f7f9;--input-line:#9ba1ac;--field-fill:#eef0f3;--control-hover:#e5e8ee;--live-gray:#eef0f3;--filled-accent:#303239;--accent-edge:#303239;--header-bg:#f9f9faf7;--skeleton-base:#e0e3e9;--skeleton-glint:#f7f8fa}
+}
+body{background:var(--page)}
+.group-sticky{box-shadow:none;border-bottom:1px solid var(--line)}
+.panel,.sample,#reviews>.line{border-radius:10px;box-shadow:none}
+.group-sticky+#app .balance{border-radius:10px;box-shadow:none}
+input:not([type=checkbox]),select,.choice-trigger,fieldset,#bill fieldset,.sharebox label,.reason,.roster-link,.room-entry{border-radius:8px;box-shadow:none}
+button,.button-link,.live-menu>summary,.live-settle{border-radius:8px;box-shadow:none}
+.choice-menu,.dashboard-pop,.roster-dialog,#install-help{border-radius:12px}
+.icon{border-radius:7px}
+.balance .money,.money,.line .bar>b,.balance .muted,.reason p{font-variant-numeric:tabular-nums}
+.workspace>.panel>h2,.workspace>.panel>.bar>h2{font-size:1.12rem;font-weight:700}
+.workspace .line .bar>h3{min-width:0}
+.live-menu>summary,.live-settle{min-height:44px}
+.live-menu-pop .button-link,.live-menu-pop button{border-radius:7px}
