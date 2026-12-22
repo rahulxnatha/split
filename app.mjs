@@ -81,6 +81,59 @@ function groupHeader({title,me,count,admin,policy,proposals,hasMember,canManage,
  '<button type="button" id="install-split">Install as app</button><small>Groups on this browser</small><div class="room-list" data-group-list></div></div></details></div>')+'</div>';
 }
 
+// Allocate each remaining debtor balance to its underlying expense rows in paise.
+// Credits (expenses paid and settlements sent) offset earlier debits first.
+// Then allocate the remaining rows in exactly the same order as the settlement suggestions.
+function settlementBreakdowns(trip,people,transfers,n){
+ const ledgers=new Map(people.map(p=>[p.id,[]]));
+ for(const bill of trip.bills){
+  const ownShare=bill.shares.find(s=>s.person===bill.payer)?.amount??0;
+  for(const {person,amount} of bill.shares){
+   if(person!==bill.payer&&amount)ledgers.get(person).push({label:bill.title+(bill.place?' · '+bill.place:'')+' (paid by '+(n[bill.payer]??'Unknown')+')',amount});
+  }
+  if(bill.amount!==ownShare)ledgers.get(bill.payer).push({label:bill.title+' (paid '+cash(bill.amount)+', own share '+cash(ownShare)+')',amount:ownShare-bill.amount});
+ }
+ for(const payment of trip.payments){
+  if(payment.amount){
+   ledgers.get(payment.from).push({label:'Payment already sent to '+(n[payment.to]??'Unknown'),amount:-payment.amount});
+   ledgers.get(payment.to).push({label:'Payment already received from '+(n[payment.from]??'Unknown'),amount:payment.amount});
+  }
+ }
+ const outstanding=new Map();
+ for(const [person,rows] of ledgers){
+  let credits=rows.reduce((sum,row)=>sum+(row.amount<0?-row.amount:0),0);
+  outstanding.set(person,rows.filter(row=>row.amount>0).map(row=>{
+   const offset=Math.min(row.amount,credits);credits-=offset;
+   return {...row,left:row.amount-offset};
+  }).filter(row=>row.left>0));
+ }
+ return new Map(transfers.map(p=>{
+  let remaining=p.amount;const parts=[];
+  for(const row of outstanding.get(p.from)??[]){
+   if(!remaining)break;
+   const amount=Math.min(row.left,remaining);
+   if(amount){parts.push({label:row.label,amount,original:row.amount});row.left-=amount;remaining-=amount;}
+  }
+  const debtor=people.find(a=>a.id===p.from),creditor=people.find(a=>a.id===p.to);
+  return [p,{parts,ledger:ledgers.get(p.from),debtor,creditor,remaining}];
+ }));
+}
+function settlementDetails(p,d,n,title,warning=''){
+ const from=n[p.from]??'Unknown',to=n[p.to]??'Unknown';
+ const partLabel=row=>row.label+(row.original!==row.amount?' (part of '+cash(row.original)+')':'');
+ const rows=d.parts.map(row=>({label:partLabel(row),amount:row.amount}));
+ const netting='Split balances the whole group, so the person receiving this payment may be different from the original payer of a bill.';
+ const totals=from+' owes '+cash(-d.debtor.net)+' overall; '+to+' is owed '+cash(d.creditor.net)+' overall.';
+ const before=from+' has '+cash(p.remainingBefore)+' left to pay; '+to+' has '+cash(p.recipientBefore)+' left to receive.';
+ const other=d.debtor.net!==-p.amount||d.creditor.net!==p.amount;
+ const applied=d.ledger.some(row=>row.amount<0)||rows.some((row,i)=>d.parts[i].original!==row.amount);
+ const showLedger=applied||-d.debtor.net!==p.amount;
+ const rowHtml=row=>'<div class="bar" style="align-items:baseline;gap:.65rem"><span style="min-width:0;overflow-wrap:anywhere">'+e(row.label)+'</span><strong style="flex-shrink:0">'+(row.amount<0?'−':'')+cash(Math.abs(row.amount))+'</strong></div>';
+ const explanation='<details class="reason"><summary>Why this payment?</summary><p><strong>What makes up '+cash(p.amount)+'?</strong></p>'+rows.map(rowHtml).join('')+'<hr><div class="bar"><strong>Total to pay</strong><strong>'+cash(p.amount)+'</strong></div>'+(showLedger?'<details><summary>'+e(from)+'’s full expense and payment breakdown</summary>'+d.ledger.map(rowHtml).join('')+'<div class="bar"><strong>Overall amount owed</strong><strong>'+cash(-d.debtor.net)+'</strong></div><p><small>Amounts already paid reduce the outstanding shares; the remaining shares are allocated across suggested payments in order.</small></p></details>':'')+'<p>'+e(totals)+(other?' '+e(before):'')+'</p><p><small>'+e(netting)+'</small></p></details>';
+ const message=['Split · '+title,from+' pays '+to+' '+cash(p.amount),'','Expense breakdown:',...rows.map(row=>'• '+row.label+': '+cash(row.amount)),'Total: '+cash(p.amount),...(showLedger?['','Full breakdown for '+from+':',...d.ledger.map(row=>'• '+row.label+': '+(row.amount<0?'−':'')+cash(Math.abs(row.amount))),'Overall amount owed: '+cash(-d.debtor.net)]:[]),'',totals,...(other?[before]:[]),netting,...(warning?['',warning]:[])].join('\n');
+ return {explanation,message};
+}
+
 function render(){
  if(!room){root.innerHTML=demo()+'<section class="hero"><div><div class="headline-bar"><p class="eyebrow">For flatmates, friends &amp; trips</p><button type="button" class="headline-motion" data-headline-motion aria-label="Pause headline animation" title="Pause headline animation">Ⅱ</button></div><h1 class="split-headline"><span class="headline-stroke"><span class="headline-ink">Split the bills.</span></span><br><span class="headline-stroke"><em class="headline-ink">Skip the maths.</em></span></h1><p class="lead">Log shared expenses, split them evenly or by custom amounts, and see who owes what and why.</p></div><form class="panel stack" id="create"><h2>Create a group</h2><div><label class="label" for="tripname">Group name</label><input id="tripname" name="name" placeholder="Flatmates or Goa weekend" maxlength="80" required></div><div><label class="label" for="owner">Your display name</label><input id="owner" name="owner" placeholder="Rahul" maxlength="40" required></div><div><button class="primary">Create group</button></div><p id="message" class="error" role="status"></p></form><aside class="sample" aria-label="Example settlement"><p class="eyebrow">Example settlement</p><div class="bar"><strong>Vik pays Asha</strong><span class="money">₹500</span></div><small>Asha covered dinner. ₹500 was Vik’s agreed share.</small></aside></section>'+footer;return;}
  if(ticket){groupHeader({title:t.title,ticketOnly:true});root.innerHTML=demo()+ticketMarkup({ticket,t:local?{...t,rosterVersion:0}:t,identity,linkError:ticketError})+groupFooter;return;}
@@ -88,6 +141,7 @@ function render(){
  const {people,transfers}=calculate(t);
  const my=people.find(p=>p.id===me);
  const scope=viewing==='me'&&me?transfers.filter(p=>p.from===me||p.to===me):transfers;
+ const breakdowns=settlementBreakdowns(t,people,transfers,n);
  const policy=t.policyVersion===2, proposals=t.proposals??[], locked=Boolean(t.settlementStarted||t.payments.length), revised=proposals.some(p=>p.kind==='revision'||p.kind==='void');
  const auto=t.autoApplyVersion===1,blockedByDispute=auto&&hasDisputes(t),changes=auto?recentChanges(t,n,me,cash,e):'';
  const pendingNote=proposals.length?('<p class="muted">'+proposals.length+' '+(proposals.length===1?'expense change is':'expense changes are')+' still under review and not counted in this balance.</p>'):'';
@@ -107,7 +161,7 @@ function render(){
  (billRows||'<p class="lead">No expenses yet.</p>')+'</section><section class="panel" id="settlement"><div class="bar"><h2>Settle up</h2>'+(my?'<select style="width:auto" aria-label="Show settlement suggestions" id="view"><option value="all">Everyone</option><option value="me" '+(viewing==='me'?'selected':'')+'>Just me</option></select>':'')+'</div>'+
  (blockedByDispute?'<p class="alert">A change is disputed. Resolve it before recording a new payment. Payments already recorded are unchanged.</p>':policy&&proposals.length?'<p class="lead">'+(revised?'Resolve pending edits before recording a payment.':proposals.length+' pending '+(proposals.length===1?'expense is':'expenses are')+' excluded from this settlement ('+cash(proposals.reduce((sum,p)=>sum+(p.after?.amount??0),0))+' proposed).')+'</p>':'')+
  (!scope.length?'<p class="lead">'+(t.bills.length?'Nothing to pay in this view.':proposals.length?'No payments to show yet. Expenses under review aren’t counted.':'Add expenses to see who pays whom.')+'</p>':scope.map(p=>{
- const a=people.find(x=>x.id===p.from),b=people.find(x=>x.id===p.to);return '<article class="line"><div class="bar"><h3>'+who(n,p.from)+' pays '+who(n,p.to)+'</h3><b class="money">'+cash(p.amount)+'</b></div><details class="reason"><summary>Why this payment?</summary><p>'+who(n,p.from)+' had '+cash(p.remainingBefore)+' left to pay at this step. '+who(n,p.to)+' had '+cash(p.recipientBefore)+' left to receive. This payment covers the smaller amount and may replace payments between other members.</p><p><strong>'+who(n,p.from)+':</strong> '+cash(a.share)+' share, '+cash(a.paid)+' paid toward expenses'+(a.sent||a.received?' (before settlement payments)':'')+'.<br><strong>'+who(n,p.to)+':</strong> '+cash(b.paid)+' paid toward expenses, '+cash(b.share)+' share'+(b.sent||b.received?' (before settlement payments)':'')+'.</p><p><small>The ledger below shows the original bills and shares.</small></p></details>'+(my&&!revised&&!blockedByDispute&&[p.from,p.to,t.host].includes(me)?'<button data-action="pay" data-from="'+p.from+'" data-to="'+p.to+'" data-amount="'+p.amount+'">Mark as paid externally</button>':'')+'</article>';}).join(''))+
+ const d=breakdowns.get(p), warning=blockedByDispute||revised?'For review only: resolve disputed or pending changes before recording a payment.':proposals.length?'Pending expenses are not included.':'';const detail=settlementDetails(p,d,n,t.title,warning);return '<article class="line"><div class="bar"><h3>'+who(n,p.from)+' pays '+who(n,p.to)+'</h3><b class="money">'+cash(p.amount)+'</b></div>'+detail.explanation+(my?'<a class="button-link" style="display:flex;justify-content:center;margin:.65rem 0;text-align:center" href="https://wa.me/?text='+e(encodeURIComponent(detail.message))+'" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>':'')+(my&&!revised&&!blockedByDispute&&[p.from,p.to,t.host].includes(me)?'<button data-action="pay" data-from="'+p.from+'" data-to="'+p.to+'" data-amount="'+p.amount+'">Mark as paid externally</button>':'')+'</article>';}).join(''))+
  '<details class="line"><summary>Ledger by person</summary>'+people.map(a=>'<details class="line"><summary>'+e(a.name)+' · '+(a.net<0?'owes ':a.net>0?'gets ':'settled ')+cash(Math.abs(a.net))+'</summary><p>Expense payments '+cash(a.paid)+' · Expense share '+cash(a.share)+' · Settlements sent '+cash(a.sent)+' · received '+cash(a.received)+'</p>'+a.details.map(d=>'<div class="bar"><span>'+e(d.title)+'</span><span>'+cash(d.amount)+'</span></div>').join('')+'</details>').join('')+'</details>'+
  (t.payments.length?'<h3>Recorded payments</h3>'+t.payments.map(p=>'<div class="line bar"><span>'+who(n,p.from)+' paid '+who(n,p.to)+' '+cash(p.amount)+'</span>'+(my&&[p.author,t.host].includes(me)?'<button data-action="undo-pay" data-id="'+p.id+'">Undo</button>':'')+'</div>').join(''):'')+(policy?history(t,n,cash,e,historyLimit):'')+'</section></div>'+groupFooter+memberDialog({t,identity,links:rosterLinks,status:rosterStatus,local})+(disputeId?disputeDialog(t.autoChanges?.find(c=>c.id===disputeId),e,disputeError):'');
 }
