@@ -1,30 +1,26 @@
 # Split
 
-[**Open Split**](https://rahulxnatha.github.io/split/)
+[Open Split](https://rahulxnatha.github.io/split/)
 
-Split is a shared expense tracker for roommates, trips, and everyday group spending. Record who paid, split each bill among the people it covered, and see who should pay whom at the end. Amounts are in Indian rupees (INR). No app install or account is required.
+Split tracks shared expenses in Indian rupees for roommates, trips, and everyday groups. It records who paid and who shared each expense, then shows who should reimburse whom. It does not move money.
 
-## How to use it
+## Use Split
 
-1. **Create a group.** Enter a name for the group and your display name.
-2. **Invite your group.** Copy the trip link or share it via WhatsApp. Each person opens the link and joins with their own display name.
-3. **Add expenses.** Enter what the payment was for, the amount, who paid, and who it covered. Choose an equal split or enter each person's exact share. A place or merchant name is optional.
-4. **Review expenses.** People affected by an expense can confirm or dispute it. Pending and disputed expenses stay out of settlement. A proposed edit does not replace the previous confirmed version until the affected people confirm it. After a payment is recorded, use a separate adjustment rather than editing the settled expense.
-5. **Settle up.** Use **Why this payment?** to see how each suggestion follows from the balances. Use **Ledger by person** to see the underlying expenses. Pay outside Split, then mark the payment as recorded.
+1. **Create a group** and enter your display name. Share the invite; groups with personal invites enabled let the admin add members and send individual links.
+2. **Add an expense** with the amount, payer, and people it covered. Split equally or enter each person's exact share.
+3. **Review changes.** On groups with auto-apply enabled, new expenses, edits, and removals take effect without a vote. Changes stay in the history and can be disputed. Older groups may still require confirmation.
+4. **Settle up.** Open **Why this payment?** for the breakdown, or **Share on WhatsApp** to send it. Pay outside Split, then use **Mark as paid externally** to record the payment.
 
-For example, if Rahul pays ₹1,200 for dinner shared by three people, each share is ₹400. Before any other expenses, the other two each owe Rahul ₹400. With multiple expenses, Split can suggest paying a different person to settle the group's net balances with fewer transfers.
+For example, if one person pays ₹1,200 for dinner shared equally by three people, the other two owe ₹400 each before any other expenses are considered.
 
-## Privacy and access
+## Access and privacy
 
-- Anyone with a trip link can view the ledger and join. Share it only with the group; don't put bank details or sensitive information in expense notes.
-- Dispute notes and activity history are visible to everyone with the trip link.
-- Use the same browser to keep your membership. Clearing its site data can remove your ability to edit your entries.
-- The website code is public. Trip records are stored separately in the owner's restricted Google Sheet.
-- Split calculates and records reimbursements. It does not send or receive money.
+- Share invite and device links only with the person they are for. Don't enter bank details or sensitive information in expense notes.
+- Group records live in the owner's restricted Google Sheet. The website code is public.
+- Keep your current browser session, or link a second device where supported before clearing site data.
 
 ## Maintainer notes
 
-- GitHub Pages serves `main` from `/ (root)`. The frontend uses `index.html`, `app.mjs`, and `core.mjs`.
-- `config.mjs` points to the Google Apps Script web app URL ending in `/exec`. An empty URL enables a device-only demo; trips created in that mode are not shared across devices.
-- The backend is deployed separately from the repository. To replace it, use the Split Apps Script source in a new restricted Google Sheet, run `setupSplit` once, then deploy as a **Web app** with **Execute as: Me** and **Who has access: Anyone**. Update `config.mjs` with the new `/exec` URL. Do not make the spreadsheet public.
-- To check a deployment, create a test trip, open its invite in a second browser or phone, join and add an expense, then confirm it appears in the first browser. Check **Settle up** in both.
+- [`index.html`](index.html) and [`app.mjs`](app.mjs) drive the UI. [`core.mjs`](core.mjs) calculates shares and settlements; [`roster.mjs`](roster.mjs) handles member and device-link screens. [`beta/`](beta/) is separate from the main app.
+- [`config.mjs`](config.mjs) points to the separately deployed Apps Script web app. An empty endpoint enables a local-only demo; it does not create shared groups.
+- To preview changes, run `python -m http.server 8000` from the repo root. With the live endpoint configured, use a throwaway test group, not a real ledger. Check invite, equal and custom splits, dispute handling, and settlement totals from two browsers before changing the live app.
